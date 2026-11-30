@@ -52,7 +52,7 @@
       "postId": "998141173385319_122127176013080850"
     },
     "v1.7.2": {
-      "status": "pending",
+      "status": "uncertain",
       "articleUrl": "https://www.getloquela.com/blog/android-v1-7-2-patch-notes",
       "payloadSha256": "7052f3cc0651e931fb473d4df156cc43c57d72a36283f79f0ca5f83896796a53",
       "attemptedAt": "2026-11-30T22:52:43.697Z",
@@ -70,7 +70,8 @@
           "checkedAt": "2026-11-30T22:52:43.697Z",
           "listingSha256": "7343d0f7baad12c051489a899e1d7724cbf8e94aefbce25ceb8700056695e262"
         }
-      }
+      },
+      "postId": "998141173385319_122127609009080850"
     }
   }
 }
