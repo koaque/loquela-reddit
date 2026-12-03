@@ -72,6 +72,27 @@
         }
       },
       "postId": "998141173385319_122127609009080850"
+    },
+    "v1.8.2": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-2-patch-notes",
+      "payloadSha256": "7f9b66202d908402a20d83d8cd1df85ceffc718dfd4487566a186e9d95c285d7",
+      "attemptedAt": "2026-12-03T11:40:56.695Z",
+      "runId": "47097490358",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "7f9b66202d908402a20d83d8cd1df85ceffc718dfd4487566a186e9d95c285d7",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.2",
+          "releaseNotes": "- Autofill suggestions, such as a contact card or a password, no longer appear in message boxes like a new chat or a post. Sign-in, address and code fields still get them.\n- The model list and voice model downloads now come from Loquela's own GitHub organization (github.com/Loquela-Public).\n- Still new in 1.8: Loquela in 109 languages, new voice models and more countries and regions.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-03T11:40:56.695Z",
+          "listingSha256": "34e2d448ca8a1b68f830389cc77321d3a1253782728d8a1945927156051d8723"
+        }
+      }
     }
   }
 }
