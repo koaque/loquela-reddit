@@ -14,8 +14,13 @@ const approval = { payloadSha256: payloadHash(post), liveOnPlay: true,
   liveEvidenceUrl: 'https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela',
   liveCheckedAt: '2026-11-17T19:00:00Z', ownerApprovalReference: 'test-owner-approval', reviewReleaseReference: 'test-review-release' };
 
+// What Facebook really stores: the trailing link leaves the text and becomes a redirect-wrapped link card.
+const wrap = link => `https://l.facebook.com/l.php?u=${encodeURIComponent(link)}&h=AT0example&s=1`;
+const rewritten = (cardUrl = url) => ({ message: post.message.slice(0, -url.length),
+  attachments: { data: [{ url: wrap(cardUrl), target: { url: wrap(cardUrl) } }] } });
+
 function harness({ stateMissing = false, attempts = {}, existing = [], saveFails = false, timeout = false, wrongPage = false, readbackMismatch = false, providerError = false,
-  liveVersion = '1.6.5', playUnavailable = false, feed = rss } = {}) {
+  liveVersion = '1.6.5', playUnavailable = false, feed = rss, readback } = {}) {
   const requests = [], events = [], saved = [];
   const state = { version: 2, pageId: PAGE_ID, baselineVersion: 'v1.6.4', attempts };
   const repos = {
@@ -44,7 +49,7 @@ function harness({ stateMissing = false, attempts = {}, existing = [], saveFails
       return Response.json({ id: `${PAGE_ID}_123` });
     }
     if (requestUrl.includes('/published_posts')) return Response.json({ data: existing });
-    if (requestUrl.includes(`${PAGE_ID}_123`)) return Response.json({ id: `${PAGE_ID}_123`, message: readbackMismatch ? 'different' : post.message, is_published: true, permalink_url: `https://www.facebook.com/${PAGE_ID}_123` });
+    if (requestUrl.includes(`${PAGE_ID}_123`)) return Response.json({ id: `${PAGE_ID}_123`, message: readbackMismatch ? 'different' : post.message, is_published: true, permalink_url: `https://www.facebook.com/${PAGE_ID}_123`, ...readback });
     return Response.json({ id: wrongPage ? '1' : PAGE_ID, name: 'Loquela' });
   });
   const summary = { addHeading: () => summary, addRaw: vi.fn(() => summary), write: async () => {} };
@@ -131,6 +136,22 @@ describe('Facebook release controls', () => {
     const h = harness({ readbackMismatch: true });
     await expect(runFacebook(h.args)).rejects.toThrow('Readback');
     expect(h.saved.at(-1).attempts[version].status).toBe('uncertain');
+  });
+  it('accepts Facebook moving the article link from the text into the link card', async () => {
+    const h = harness({ readback: rewritten() });
+    expect(await runFacebook(h.args)).toMatchObject({ status: 'verified' });
+    expect(h.events).toEqual(['pending', 'POST', 'verified']);
+  });
+  it('holds when the link card points somewhere other than the article', async () => {
+    const h = harness({ readback: rewritten('https://www.getloquela.com/blog/something-else') });
+    await expect(runFacebook(h.args)).rejects.toThrow('Readback');
+    expect(h.saved.at(-1).attempts[version].status).toBe('uncertain');
+  });
+  it('reconciles an uncertain attempt whose post carries the article only in a wrapped link card', async () => {
+    const h = harness({ attempts: { [version]: { status: 'uncertain', postId: `${PAGE_ID}_123` } },
+      existing: [{ id: `${PAGE_ID}_123`, ...rewritten() }] });
+    expect(await runFacebook(h.args)).toMatchObject({ status: 'existing', postId: `${PAGE_ID}_123` });
+    expect(h.events).toEqual(['existing']);
   });
   it('recognizes differently worded manual announcements with a matching attached source link', async () => {
     const h = harness({ existing: [{ id: `${PAGE_ID}_789`, message: 'Version 1.6.5 is available!', attachments: { data: [{ target: { url } }] } }] });

@@ -91,7 +91,7 @@ export function createFacebookClient({ pageId, pageToken, fetchImpl = fetch }) {
     },
     async readPost(id) {
       if (!new RegExp(`^${PAGE_ID}_[0-9]+$`).test(id)) throw new Error('Unexpected post ID.');
-      return request(id, { params: { fields: 'id,message,permalink_url,is_published' } });
+      return request(id, { params: { fields: 'id,message,permalink_url,is_published,attachments{url,target}' } });
     },
     async inspectPost(id) {
       if (!new RegExp(`^${PAGE_ID}_[0-9]+$`).test(id)) throw new Error('Unexpected post ID.');
@@ -106,9 +106,29 @@ function mentionsVersion(post, entry) {
   return new RegExp(`(?:^|[^0-9.])v?${version}(?![0-9.])`).test(post.message ?? '');
 }
 
+// Link cards report their address through Facebook's redirect (l.facebook.com/l.php?u=<address>).
+export function linkTargets(post) {
+  return (post.attachments?.data ?? []).flatMap(a => [a.url, a.target?.url]).filter(Boolean).flatMap(link => {
+    try {
+      const parsed = new URL(link);
+      if (parsed.hostname === 'l.facebook.com' && parsed.pathname === '/l.php' && parsed.searchParams.get('u')) return [link, parsed.searchParams.get('u')];
+    } catch { /* not a URL */ }
+    return [link];
+  });
+}
+
 function matches(post, entry) {
-  const links = post.attachments?.data?.flatMap(a => [a.url, a.target?.url]) ?? [];
-  return mentionsVersion(post, entry) && ((post.message ?? '').includes(entry.id) || links.includes(entry.id));
+  return mentionsVersion(post, entry) && ((post.message ?? '').includes(entry.id) || linkTargets(post).includes(entry.id));
+}
+
+// Facebook moves a trailing link into the post's link card and drops it from the stored text
+// (every post from v1.7.0 to v1.8.2 came back that way), so accept exactly that rewrite when the
+// card points at the article.
+export function confirmsPayload(observed, post) {
+  if (observed.is_published !== true) return false;
+  if (observed.message === post.message) return true;
+  return post.message.endsWith(post.link) && observed.message === post.message.slice(0, -post.link.length)
+    && linkTargets(observed).includes(post.link);
 }
 
 export async function runFacebook({ github, context, core, mode = 'preview', version = '', pageId, pageToken,
@@ -212,7 +232,7 @@ export async function runFacebook({ github, context, core, mode = 'preview', ver
   try {
     attempt.postId = await facebook.publish(post);
     const observed = await facebook.readPost(attempt.postId);
-    if (observed.id !== attempt.postId || observed.message !== post.message || observed.is_published !== true) throw new Error('Readback does not confirm the exact published payload.');
+    if (observed.id !== attempt.postId || !confirmsPayload(observed, post)) throw new Error('Readback does not confirm the exact published payload.');
     attempt.status = 'verified'; attempt.permalink = observed.permalink_url;
     await save();
     await report(`Published and read back ${entry.version}: ${observed.permalink_url ?? attempt.postId}`);
