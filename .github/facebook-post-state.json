@@ -78,7 +78,7 @@
       "reconciledBy": "verify run 47479272656 read post 998141173385319_122127609009080850 back: published, the expected text, with the article link moved by Facebook into the link card"
     },
     "v1.8.2": {
-      "status": "uncertain",
+      "status": "existing",
       "articleUrl": "https://www.getloquela.com/blog/android-v1-8-2-patch-notes",
       "payloadSha256": "7f9b66202d908402a20d83d8cd1df85ceffc718dfd4487566a186e9d95c285d7",
       "attemptedAt": "2026-12-03T11:40:56.695Z",
@@ -97,7 +97,8 @@
           "listingSha256": "34e2d448ca8a1b68f830389cc77321d3a1253782728d8a1945927156051d8723"
         }
       },
-      "postId": "998141173385319_122127807837080850"
+      "postId": "998141173385319_122127807837080850",
+      "reconciledAt": "2026-12-05T04:53:08.491Z"
     }
   }
 }
