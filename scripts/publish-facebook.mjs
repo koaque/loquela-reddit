@@ -93,6 +93,10 @@ export function createFacebookClient({ pageId, pageToken, fetchImpl = fetch }) {
       if (!new RegExp(`^${PAGE_ID}_[0-9]+$`).test(id)) throw new Error('Unexpected post ID.');
       return request(id, { params: { fields: 'id,message,permalink_url,is_published' } });
     },
+    async inspectPost(id) {
+      if (!new RegExp(`^${PAGE_ID}_[0-9]+$`).test(id)) throw new Error('Unexpected post ID.');
+      return request(id, { params: { fields: 'id,created_time,attachments{type,url,target}' } });
+    },
   };
 }
 
@@ -137,6 +141,23 @@ export async function runFacebook({ github, context, core, mode = 'preview', ver
     const facebook = createFacebookClient({ pageId, pageToken, fetchImpl });
     const page = await facebook.verifyPage(), posts = await facebook.recentPosts();
     const baselinePosts = posts.filter(p => /\b1\.6\.4\b/.test(p.message ?? '')).map(p => ({ id: p.id, permalink: p.permalink_url }));
+    // GET-only diagnosis of recorded attempts: what Facebook stored for each post this job created.
+    const recorded = [];
+    for (const [v, attempt] of Object.entries(state.attempts)) {
+      if (!attempt?.postId) continue;
+      const row = { version: v, status: attempt.status, postId: attempt.postId, inPublishedPosts: posts.some(p => p.id === attempt.postId) };
+      try {
+        const r = await facebook.readPost(attempt.postId);
+        row.readback = { id: r.id, isPublished: r.is_published, message: r.message ?? null, permalink: r.permalink_url ?? null };
+      } catch (error) { row.readbackError = error.message; }
+      try {
+        const r = await facebook.inspectPost(attempt.postId);
+        row.created = r.created_time;
+        row.attachments = r.attachments?.data?.map(a => ({ type: a.type, url: a.url, target: a.target?.url })) ?? [];
+      } catch (error) { row.inspectError = error.message; }
+      recorded.push(row);
+    }
+    core.info?.(JSON.stringify({ recorded, historyPatchNotePosts: posts.filter(p => /patch notes/i.test(p.message ?? '')).map(p => ({ id: p.id, message: p.message })) }, null, 2));
     await report(`Read-only connection verified for ${page.name} (${page.id}). Read ${posts.length} posts. No publishing permission was exercised and no post was created. v1.6.4 and earlier remain excluded.`);
     return { mode, pageId: page.id, postsRead: posts.length, baselinePosts };
   }
