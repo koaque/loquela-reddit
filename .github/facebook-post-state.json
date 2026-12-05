@@ -99,6 +99,27 @@
       },
       "postId": "998141173385319_122127807837080850",
       "reconciledAt": "2026-12-05T04:53:08.491Z"
+    },
+    "v1.8.3": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-3-patch-notes",
+      "payloadSha256": "6a2e9dd4354c66679b6cf4e9ddf7b81b403b5f91f4d60ddc653054014791f688",
+      "attemptedAt": "2026-12-05T21:33:41.875Z",
+      "runId": "47571460473",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "6a2e9dd4354c66679b6cf4e9ddf7b81b403b5f91f4d60ddc653054014791f688",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.3",
+          "releaseNotes": "- Sign in with Google now works on Android 13 and older.\n- The Buy or redeem button no longer stays greyed out when the price is slow to load, and when Google Play can't finish a purchase, Loquela now says why.\n- Sign-in is now on the Account page, with Google first.\n- Still new in 1.8: Loquela in 109 languages, new voice models and more countries and regions.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-05T21:33:41.875Z",
+          "listingSha256": "3643441b9b552577def382174931405ffba3791026ac035d458194de6b7db4d4"
+        }
+      }
     }
   }
 }
