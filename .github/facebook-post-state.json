@@ -101,7 +101,7 @@
       "reconciledAt": "2026-12-05T04:53:08.491Z"
     },
     "v1.8.3": {
-      "status": "pending",
+      "status": "verified",
       "articleUrl": "https://www.getloquela.com/blog/android-v1-8-3-patch-notes",
       "payloadSha256": "6a2e9dd4354c66679b6cf4e9ddf7b81b403b5f91f4d60ddc653054014791f688",
       "attemptedAt": "2026-12-05T21:33:41.875Z",
@@ -119,7 +119,9 @@
           "checkedAt": "2026-12-05T21:33:41.875Z",
           "listingSha256": "3643441b9b552577def382174931405ffba3791026ac035d458194de6b7db4d4"
         }
-      }
+      },
+      "postId": "998141173385319_122127973683080850",
+      "permalink": "https://www.facebook.com/122126809713080850/posts/122127973683080850"
     }
   }
 }
