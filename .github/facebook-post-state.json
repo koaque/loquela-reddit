@@ -122,6 +122,27 @@
       },
       "postId": "998141173385319_122127973683080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122127973683080850"
+    },
+    "v1.8.4": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-4-patch-notes",
+      "payloadSha256": "8b8b1295c167a79ae1d85a6d74f940c1a699ded76e7c557d27ed241609bc3606",
+      "attemptedAt": "2026-12-06T02:40:21.285Z",
+      "runId": "47599027632",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "8b8b1295c167a79ae1d85a6d74f940c1a699ded76e7c557d27ed241609bc3606",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.4",
+          "releaseNotes": "- Email sign-in now says what went wrong in your language, like a wrong password or no internet connection.\n- On phones where Google Play can't take payments, Buy or redeem now says so instead of asking you to wait for prices.\n- Long names in the keyboard menu, like Textbearbeitung in German, now fit their tile instead of breaking mid-word.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-06T02:40:21.285Z",
+          "listingSha256": "ac69663bd3b76b537bb775cc981a3093f541bbe0cfbe0c7e0a6856f336406184"
+        }
+      }
     }
   }
 }
