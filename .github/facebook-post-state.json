@@ -145,6 +145,27 @@
       },
       "postId": "998141173385319_122127985515080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122127985515080850"
+    },
+    "v1.8.5": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-5-patch-notes",
+      "payloadSha256": "597c09eb574d45266ca731dd671096a335d94bbcdb0254f7eb78ad528510fc53",
+      "attemptedAt": "2026-12-07T23:11:20.863Z",
+      "runId": "47940858677",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "597c09eb574d45266ca731dd671096a335d94bbcdb0254f7eb78ad528510fc53",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.5",
+          "releaseNotes": "- Glide typing in English gets more words right on the first try and now knows every word typing knows, including place names like Manchester.\n- Glide typing now always types a word, even for a quick swipe over a long word.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-07T23:11:20.863Z",
+          "listingSha256": "f97b967274b687a3a3523d113e12336da779fc0756778791ecc607088d7ef267"
+        }
+      }
     }
   }
 }
