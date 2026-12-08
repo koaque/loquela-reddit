@@ -168,6 +168,27 @@
       },
       "postId": "998141173385319_122128142337080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128142337080850"
+    },
+    "v1.8.6": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-6-patch-notes",
+      "payloadSha256": "6864e5f43a1c26457adefe2f3f2bd436360535c2104414d49fbd747fe53675f6",
+      "attemptedAt": "2026-12-08T08:14:23.840Z",
+      "runId": "48016906232",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "6864e5f43a1c26457adefe2f3f2bd436360535c2104414d49fbd747fe53675f6",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.6",
+          "releaseNotes": "- Norwegian Bokmål for typing, with æ, ø and å on the keyboard, suggestions, autocorrect and glide typing. Choose it under Settings, Languages, Typing language.\n- Glide typing in English and Spanish gets more words right on the first try, and in Spanish it now knows every word typing knows.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-08T08:14:23.840Z",
+          "listingSha256": "6af7474d4e1c45f0c9abede369749ff5296410c658eeb34b6173b03bd35875ac"
+        }
+      }
     }
   }
 }
