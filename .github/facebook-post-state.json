@@ -214,6 +214,27 @@
       },
       "postId": "998141173385319_122128238595080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128238595080850"
+    },
+    "v1.8.8": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-8-patch-notes",
+      "payloadSha256": "e186df0b02678055e4f863a24461601fdae851c2fba160f0b87dd1f45592861b",
+      "attemptedAt": "2026-12-12T23:48:25.471Z",
+      "runId": "49041685190",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "e186df0b02678055e4f863a24461601fdae851c2fba160f0b87dd1f45592861b",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.8",
+          "releaseNotes": "- Glide typing fixes: a swipe that ends off the keyboard no longer replaces your word, and a comma right after a swipe no longer drops it.\n- Buy or redeem now says when a payment is still pending or a promo code was used on another Loquela account.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-12T23:48:25.471Z",
+          "listingSha256": "c17bbcd27fcddae523041290ad9ef0f52e9f963eb49291c27689e5e148d6217d"
+        }
+      }
     }
   }
 }
