@@ -216,7 +216,7 @@
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128238595080850"
     },
     "v1.8.8": {
-      "status": "pending",
+      "status": "verified",
       "articleUrl": "https://www.getloquela.com/blog/android-v1-8-8-patch-notes",
       "payloadSha256": "e186df0b02678055e4f863a24461601fdae851c2fba160f0b87dd1f45592861b",
       "attemptedAt": "2026-12-12T23:48:25.471Z",
@@ -234,7 +234,9 @@
           "checkedAt": "2026-12-12T23:48:25.471Z",
           "listingSha256": "c17bbcd27fcddae523041290ad9ef0f52e9f963eb49291c27689e5e148d6217d"
         }
-      }
+      },
+      "postId": "998141173385319_122128525383080850",
+      "permalink": "https://www.facebook.com/122126809713080850/posts/122128525383080850"
     }
   }
 }
