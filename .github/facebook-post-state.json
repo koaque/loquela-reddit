@@ -239,7 +239,7 @@
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128525383080850"
     },
     "v1.8.9": {
-      "status": "pending",
+      "status": "verified",
       "articleUrl": "https://www.getloquela.com/blog/android-v1-8-9-patch-notes",
       "payloadSha256": "cf8854d9a04c7f1adf6bf7359ca9eae817c3fa81509e011f9b3e62137f19939d",
       "attemptedAt": "2026-12-13T10:23:56.156Z",
@@ -257,7 +257,9 @@
           "checkedAt": "2026-12-13T10:23:56.156Z",
           "listingSha256": "3cf4593b0560eb823cded2109849387537bf5720fc05b3f084e2b89d939a7a14"
         }
-      }
+      },
+      "postId": "998141173385319_122128553817080850",
+      "permalink": "https://www.facebook.com/122126809713080850/posts/122128553817080850"
     }
   }
 }
