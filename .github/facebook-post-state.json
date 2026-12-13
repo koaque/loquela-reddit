@@ -237,6 +237,27 @@
       },
       "postId": "998141173385319_122128525383080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128525383080850"
+    },
+    "v1.8.9": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-8-9-patch-notes",
+      "payloadSha256": "cf8854d9a04c7f1adf6bf7359ca9eae817c3fa81509e011f9b3e62137f19939d",
+      "attemptedAt": "2026-12-13T10:23:56.156Z",
+      "runId": "49097439247",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "cf8854d9a04c7f1adf6bf7359ca9eae817c3fa81509e011f9b3e62137f19939d",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.8.9",
+          "releaseNotes": "- Until you finish setting up Loquela, the keyboard shows a Finish setup button that takes you there.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-13T10:23:56.156Z",
+          "listingSha256": "3cf4593b0560eb823cded2109849387537bf5720fc05b3f084e2b89d939a7a14"
+        }
+      }
     }
   }
 }
