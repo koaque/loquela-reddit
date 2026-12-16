@@ -260,6 +260,27 @@
       },
       "postId": "998141173385319_122128553817080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128553817080850"
+    },
+    "v1.9.0": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-9-0-patch-notes",
+      "payloadSha256": "bbc301f519216561bf2562bddcc8c090f1dd412ee93a2b225c82fe47d4d79ac6",
+      "attemptedAt": "2026-12-16T06:47:20.246Z",
+      "runId": "49737135987",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "bbc301f519216561bf2562bddcc8c090f1dd412ee93a2b225c82fe47d4d79ac6",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.9.0",
+          "releaseNotes": "The Voice Control Update: Spell Mode, Stutter Guard and Smart Formatting in the Voice Editor, vocabulary packs, voice in each app, better emoji search, and buying Full without an account.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-16T06:47:20.246Z",
+          "listingSha256": "9975d5d92a6caf1657bfe0a4a4da6b39034d33a4089b9f46f84f9101ef00bc95"
+        }
+      }
     }
   }
 }
