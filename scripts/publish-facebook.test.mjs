@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { afterBaseline, createFacebookClient, formatFacebookPost, PAGE_ID, payloadHash, runFacebook, validateApproval } from './publish-facebook.mjs';
-import { PLAY_URL } from './google-play-live.mjs';
-import { playFixture } from './test-fixtures/google-play.mjs';
+import { afterBaseline, compareVersions, createFacebookClient, formatFacebookPost, nextUnposted, PAGE_ID, payloadHash, runFacebook, validateApproval } from './publish-facebook.mjs';
 
 const now = Date.parse('2026-11-17T20:00:00Z');
 const version = 'v1.6.5';
@@ -20,7 +18,7 @@ const rewritten = (cardUrl = url) => ({ message: post.message.slice(0, -url.leng
   attachments: { data: [{ url: wrap(cardUrl), target: { url: wrap(cardUrl) } }] } });
 
 function harness({ stateMissing = false, attempts = {}, existing = [], saveFails = false, timeout = false, wrongPage = false, readbackMismatch = false, providerError = false,
-  liveVersion = '1.6.5', playUnavailable = false, feed = rss, readback } = {}) {
+  feed = rss, readback } = {}) {
   const requests = [], events = [], saved = [];
   const state = { version: 2, pageId: PAGE_ID, baselineVersion: 'v1.6.4', attempts };
   const repos = {
@@ -39,9 +37,7 @@ function harness({ stateMissing = false, attempts = {}, existing = [], saveFails
     requests.push({ url: requestUrl, options });
     if (requestUrl.endsWith('/feed.xml')) return new Response(feed);
     if (requestUrl === url) return new Response(article);
-    if (requestUrl === PLAY_URL) return new Response(playUnavailable ? 'unavailable' : playFixture({ version: liveVersion }), {
-      status: playUnavailable ? 503 : 200, headers: { 'content-type': 'text/html' },
-    });
+    if (requestUrl.includes('play.google.com')) throw new Error('Google Play must never be read.');
     if (providerError) return Response.json({ error: { code: 190, message: token } }, { status: 400 });
     if (options.method === 'POST') {
       events.push('POST');
@@ -196,33 +192,38 @@ describe('automatic Facebook publishing', () => {
   const automatic = h => ({ ...h.args, mode: 'auto', version: '', approval: undefined,
     context: { ...h.args.context, ref: 'refs/heads/main', eventName: 'schedule' } });
 
-  it('publishes the exact live release once without per-post approval and records Play evidence', async () => {
+  it('posts the published website article once without per-post approval or any Google Play read', async () => {
     const h = harness();
     expect(await runFacebook(automatic(h))).toMatchObject({ mode: 'auto', status: 'verified' });
     expect(h.events).toEqual(['pending', 'POST', 'verified']);
-    expect(h.saved.at(-1).attempts[version].approval).toMatchObject({ kind: 'standing-automatic-authority',
-      livePlay: { version, source: PLAY_URL }, payloadSha256: payloadHash(post) });
+    expect(h.saved.at(-1).attempts[version].approval).toEqual({ kind: 'standing-automatic-authority',
+      reference: 'owner-2026-12-16-automatic-facebook-on-website-patch-notes', payloadSha256: payloadHash(post) });
     h.repos.getContent.mockResolvedValue({ data: { sha: 'saved', content: Buffer.from(JSON.stringify(h.saved.at(-1))).toString('base64') } });
-    expect(await runFacebook(automatic(h))).toMatchObject({ status: 'already-recorded' });
+    expect(await runFacebook(automatic(h))).toMatchObject({ status: 'nothing-new' });
     expect(h.events.filter(e => e === 'POST')).toHaveLength(1);
+    expect(h.requests.some(r => r.url.includes('play.google.com'))).toBe(false);
   });
-  it.each(['1.6.4', '1.6.3', '1.6.6'])('does not publish when the exact live version %s has no eligible article', async liveVersion => {
-    const h = harness({ liveVersion });
-    expect(await runFacebook(automatic(h))).toMatchObject({ status: 'no-candidate' });
-    expect(h.events).toEqual([]);
-    expect(h.requests.some(r => r.url.includes('graph.facebook.com'))).toBe(false);
+  it('ends quietly with no Graph calls when every published article is already posted', async () => {
+    for (const attempts of [{ [version]: { status: 'verified' } }, { 'v1.6.6': { status: 'existing' } }]) {
+      const h = harness({ attempts });
+      expect(await runFacebook(automatic(h))).toMatchObject({ status: 'nothing-new' });
+      expect(h.events).toEqual([]);
+      expect(h.requests.some(r => r.url.includes('graph.facebook.com'))).toBe(false);
+    }
   });
-  it('selects the live version even when the website contains a newer unreleased article', async () => {
+  it('posts unposted articles oldest first, one per run', async () => {
     const newer = rss.match(/<item>[\s\S]*<\/item>/)[0].replaceAll('1.6.5', '1.6.6').replaceAll('1-6-5', '1-6-6');
     const h = harness({ feed: rss.replace('</channel>', newer + '</channel>') });
     expect(await runFacebook(automatic(h))).toMatchObject({ status: 'verified' });
     expect(Object.keys(h.saved.at(-1).attempts)).toEqual(['v1.6.5']);
   });
-  it('holds without any Graph calls when Play is unavailable', async () => {
-    const h = harness({ playUnavailable: true });
-    await expect(runFacebook(automatic(h))).rejects.toThrow('unavailable');
-    expect(h.events).toEqual([]);
-    expect(h.requests.some(r => r.url.includes('graph.facebook.com'))).toBe(false);
+  it('picks the next article after the newest posted version and never revisits older gaps', () => {
+    const entries = ['v1.7.0', 'v1.8.0', 'v1.9.0', 'v1.9.1', 'v1.10.0'].map(v => ({ version: v }));
+    const attempts = { 'v1.7.0': { status: 'existing' }, 'v1.9.0': { status: 'verified' }, 'v1.9.1': { status: 'uncertain' } };
+    expect(nextUnposted(entries, attempts)).toEqual({ entry: { version: 'v1.9.1' }, newestPosted: 'v1.9.0' });
+    expect(nextUnposted(entries, { ...attempts, 'v1.9.1': { status: 'verified' } }).entry).toEqual({ version: 'v1.10.0' });
+    expect(nextUnposted(entries, {}).entry).toEqual({ version: 'v1.7.0' });
+    expect(compareVersions('v1.10.0', 'v1.9.9')).toBeGreaterThan(0);
   });
   it('keeps the publishing switch as a kill switch', async () => {
     const h = harness();
@@ -237,7 +238,7 @@ describe('automatic Facebook publishing', () => {
       expect(h.fetchImpl).not.toHaveBeenCalled();
     }
   });
-  it('checks real Play evidence without using the Page token, writing state or publishing', async () => {
+  it('checks the next post without using the Page token, writing state or publishing', async () => {
     const h = harness();
     expect(await runFacebook({ ...automatic(h), mode: 'check', pageToken: undefined })).toMatchObject({ mode: 'check', version });
     expect(h.events).toEqual([]);

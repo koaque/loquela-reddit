@@ -10,10 +10,7 @@ on:
       - '.github/workflows/sync-patch-notes.yml'
       - 'scripts/sync-published-notes.mjs'
       - 'scripts/publish-facebook.mjs'
-      - 'scripts/google-play-live.mjs'
-      - 'scripts/google-play-live.test.mjs'
       - 'scripts/publish-facebook.test.mjs'
-      - 'scripts/test-fixtures/**'
       - 'package.json'
       - 'package-lock.json'
 
@@ -45,7 +42,7 @@ jobs:
             await syncPublishedNotes({ github, context, core });
 
   facebook:
-    # Owner authorized automatic posts on November 19, after public Play confirmation.
+    # Owner, 2026-12-16: post when the website's patch notes publish, like the Reddit mirror; never wait for Google Play.
     # Serialize repository-state writes after the existing Reddit mirror job.
     needs: sync
     if: github.ref == 'refs/heads/main'
@@ -63,7 +60,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
-      - name: Read-only live-Play check on code changes
+      - name: Read-only check of the next post on code changes
         if: github.event_name == 'push'
         uses: actions/github-script@v9.0.0
         with:
@@ -71,7 +68,7 @@ jobs:
             const { runFacebook } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/publish-facebook.mjs`);
             const result = await runFacebook({ github, context, core, mode: 'check' });
             core.info(JSON.stringify(result));
-      - name: Publish the current live Play release once
+      - name: Publish the next website patch notes once
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: actions/github-script@v9.0.0
         env:

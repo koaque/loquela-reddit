@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview, check live Play (read only), verify Page, auto-publish, or exact manual publish
+        description: Preview, check the next post (read only), verify Page, auto-publish, or exact manual publish
         type: choice
         options: [preview, check, verify, auto, publish]
         default: preview

@@ -1,21 +1,41 @@
 import { createHash } from 'node:crypto';
 import { parse } from 'node-html-parser';
 import { articleToMarkdown, FEED_URL, fetchText, parseFeed } from './sync-published-notes.mjs';
-import { readLivePlayRelease } from './google-play-live.mjs';
 
 export const PAGE_ID = '998141173385319';
 export const STATE_PATH = '.github/facebook-post-state.json';
 export const BASELINE = 'v1.6.4';
 const GRAPH_VERSION = 'v27.0';
-export const AUTOMATIC_AUTHORIZATION = 'owner-2026-11-19-automatic-facebook-after-public-play-confirmation';
+// Owner, 2026-12-16: post when the website's patch notes publish, like the Reddit mirror.
+// Never wait for the Google Play listing.
+export const AUTOMATIC_AUTHORIZATION = 'owner-2026-12-16-automatic-facebook-on-website-patch-notes';
 
-export function afterBaseline(version) {
+function versionParts(version) {
   if (!/^v\d+\.\d+\.\d+$/.test(version ?? '')) throw new Error('An exact stable Android version is required.');
   const parts = version.slice(1).split('.').map(Number);
   if (!parts.every(Number.isSafeInteger)) throw new Error('Invalid version.');
-  const base = [1, 6, 4];
-  for (let i = 0; i < 3; i++) if (parts[i] !== base[i]) return parts[i] > base[i];
-  return false;
+  return parts;
+}
+
+export function compareVersions(a, b) {
+  const x = versionParts(a), y = versionParts(b);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
+}
+
+export function afterBaseline(version) {
+  return compareVersions(version, BASELINE) > 0;
+}
+
+// The next article to post: the oldest published one newer than the newest post already on the Page.
+// Pending or uncertain attempts do not count as posted, so they stay held for review.
+export function nextUnposted(entries, attempts) {
+  const newestPosted = Object.entries(attempts)
+    .filter(([v, a]) => /^v\d+\.\d+\.\d+$/.test(v) && ['verified', 'existing'].includes(a?.status))
+    .map(([v]) => v).reduce((a, b) => (compareVersions(a, b) >= 0 ? a : b), BASELINE);
+  const entry = entries.filter(e => compareVersions(e.version, newestPosted) > 0)
+    .sort((a, b) => compareVersions(a.version, b.version))[0];
+  return { entry, newestPosted };
 }
 
 export function formatFacebookPost(html, entry) {
@@ -183,29 +203,32 @@ export async function runFacebook({ github, context, core, mode = 'preview', ver
   }
   if (version && !afterBaseline(version)) throw new Error('v1.6.4 and earlier releases are permanently excluded.');
   const entries = parseFeed(await fetchText(FEED_URL, fetchImpl), now).filter(e => /^v\d+\.\d+\.\d+$/.test(e.version) && afterBaseline(e.version));
-  const livePlay = automatic ? await readLivePlayRelease({ fetchImpl, now }) : undefined;
-  if (automatic && version && version !== livePlay.version) throw new Error('Requested version is not the exact public Play version.');
-  const entry = automatic ? entries.find(e => e.version === livePlay.version)
-    : version ? entries.find(e => e.version === version) : entries.at(-1);
+  let entry, newestPosted;
+  if (automatic) {
+    ({ entry, newestPosted } = nextUnposted(entries, state.attempts));
+    if (version && entry?.version !== version) throw new Error('Requested version is not the next unposted release.');
+  } else {
+    entry = version ? entries.find(e => e.version === version) : entries.at(-1);
+  }
   if (!entry) {
     if (version && !automatic) throw new Error('Requested version is absent from the published feed.');
     await report(automatic
-      ? `Google Play currently lists ${livePlay.version}. No matching eligible patch notes newer than v1.6.4. No post created.`
+      ? `Nothing new to post. The newest patch notes on Facebook are ${newestPosted}. No post created.`
       : 'No Android release newer than v1.6.4 is available for preview. No post created.');
-    return { mode, status: 'no-candidate', ...(livePlay ? { livePlay } : {}) };
+    return { mode, status: automatic ? 'nothing-new' : 'no-candidate' };
   }
   const post = formatFacebookPost(await fetchText(entry.id, fetchImpl), entry), hash = payloadHash(post);
   if (mode === 'preview' || mode === 'check') {
     const escaped = post.message.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    await report(`${mode === 'check' ? `READ-ONLY CHECK. Google Play lists ${livePlay.version}.` : 'PREVIEW ONLY. Play availability is unverified.'}\n\n<pre>${escaped}</pre>\n\nLink: ${post.link}\n\nPayload SHA-256: \`${hash}\`\n\nTransaction: ${state.attempts[entry.version]?.status ?? 'none'}. No public post created.`);
-    return { mode, version: entry.version, post, hash, ...(livePlay ? { livePlay } : {}) };
+    await report(`${mode === 'check' ? `READ-ONLY CHECK. Next unposted patch notes: ${entry.version}.` : 'PREVIEW ONLY.'}\n\n<pre>${escaped}</pre>\n\nLink: ${post.link}\n\nPayload SHA-256: \`${hash}\`\n\nTransaction: ${state.attempts[entry.version]?.status ?? 'none'}. No public post created.`);
+    return { mode, version: entry.version, post, hash };
   }
   if (mode === 'publish') {
     if (context.eventName !== 'workflow_dispatch' || !version) throw new Error('Publish requires a manual workflow and exact version.');
     validateApproval({ approval, hash, publishingEnabled, now });
   } else {
     approval = { kind: 'standing-automatic-authority', reference: AUTOMATIC_AUTHORIZATION,
-      payloadSha256: hash, livePlay };
+      payloadSha256: hash };
   }
   const facebook = createFacebookClient({ pageId, pageToken, fetchImpl });
   await facebook.verifyPage();
