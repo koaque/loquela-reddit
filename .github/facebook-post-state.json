@@ -283,6 +283,27 @@
       },
       "postId": "998141173385319_122128760295080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128760295080850"
+    },
+    "v1.9.1": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-9-1-patch-notes",
+      "payloadSha256": "7796d12eddaa620c30904e27965d72d0010b4449ea9f944d6cc3a6aeb22bf39a",
+      "attemptedAt": "2026-12-16T17:40:54.603Z",
+      "runId": "49861258665",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-11-19-automatic-facebook-after-public-play-confirmation",
+        "payloadSha256": "7796d12eddaa620c30904e27965d72d0010b4449ea9f944d6cc3a6aeb22bf39a",
+        "livePlay": {
+          "packageId": "com.praxisdynamics.loquela",
+          "version": "v1.9.1",
+          "releaseNotes": "- Buying Full without a Loquela account now completes even if you sign in or reinstall the app before the payment is confirmed.\n- After a reinstall, Full comes back on its own even if Google Play is slow to answer at first.",
+          "source": "https://play.google.com/store/apps/details?id=com.praxisdynamics.loquela&hl=en_US&gl=US",
+          "checkedAt": "2026-12-16T17:40:54.603Z",
+          "listingSha256": "a174246640f746d7c985fa838cfcb5c3839fcef3a883986638bf3d2472613807"
+        }
+      }
     }
   }
 }
