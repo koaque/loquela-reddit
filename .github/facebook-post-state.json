@@ -306,6 +306,19 @@
       },
       "postId": "998141173385319_122128792767080850",
       "permalink": "https://www.facebook.com/122126809713080850/posts/122128792767080850"
+    },
+    "v1.10.0": {
+      "status": "pending",
+      "articleUrl": "https://www.getloquela.com/blog/android-v1-10-0-patch-notes",
+      "payloadSha256": "2086291bbbfd7ae6c2411153158ce8e4b1fc5daf1d96f3f448f67b52ab08844f",
+      "attemptedAt": "2026-12-21T19:57:40.380Z",
+      "runId": "50885111173",
+      "actor": "koaque",
+      "approval": {
+        "kind": "standing-automatic-authority",
+        "reference": "owner-2026-12-16-automatic-facebook-on-website-patch-notes",
+        "payloadSha256": "2086291bbbfd7ae6c2411153158ce8e4b1fc5daf1d96f3f448f67b52ab08844f"
+      }
     }
   }
 }
